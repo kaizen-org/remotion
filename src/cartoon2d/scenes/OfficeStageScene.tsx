@@ -2,7 +2,12 @@ import React from 'react';
 import {AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig} from 'remotion';
 import {OFFICE_STAGE_ANCHORS} from '../props/officeLayout';
 import {OfficeBackground} from '../props/OfficeProps';
-import {CharacterClipActor, CHARACTER_CLIPS, ReusableClipName} from '../rig/CharacterClipActor';
+import {
+  CharacterClipActor,
+  CHARACTER_CLIPS,
+  getClipFootOffset,
+  ReusableClipName,
+} from '../rig/CharacterClipActor';
 
 export type OfficePreviewCharacter = 'troglodita' | 'informatico' | 'both';
 
@@ -48,20 +53,28 @@ export const OfficeStageScene: React.FC<OfficeStageSceneProps> = ({
   const trogClip: ReusableClipName = previewWalk ? 'walk_right' : 'front_idle';
   const infoClip: ReusableClipName = previewWalk ? 'walk_left' : 'front_idle';
 
-  const getActorPosition = (x: number, clip: ReusableClipName) => {
+  const trogScale = charScale;
+  const infoScale = charScale * 0.98;
+
+  const getActorPosition = (
+    x: number,
+    clip: ReusableClipName,
+    scale: number,
+    actorCharacter: string,
+  ) => {
     const spec = CHARACTER_CLIPS[clip];
-    const footOffset = clip === 'front_idle' ? 675 : 725;
+    const footOffset = getClipFootOffset(clip, actorCharacter);
     return {
-      left: x - (spec.width / 2) * charScale,
-      top: walkBaselineY - footOffset * charScale,
+      left: x - (spec.width / 2) * scale,
+      top: walkBaselineY - footOffset * scale,
     };
   };
 
   const showTrog = character === 'troglodita' || character === 'both';
   const showInfo = character === 'informatico' || character === 'both';
 
-  const trogPos = getActorPosition(trogX, trogClip);
-  const infoPos = getActorPosition(infoX, infoClip);
+  const trogPos = getActorPosition(trogX, trogClip, trogScale, 'troglodita');
+  const infoPos = getActorPosition(infoX, infoClip, infoScale, 'informatico');
 
   return (
     <AbsoluteFill style={{backgroundColor: '#1a120e', overflow: 'hidden'}}>
@@ -70,41 +83,15 @@ export const OfficeStageScene: React.FC<OfficeStageSceneProps> = ({
 
       {/* Layer 2: Character Corridor (Troglodita & Informático) */}
       {showTrog && (
-        <>
-          <div
-            style={{
-              position: 'absolute',
-              left: trogX - 105 * charScale,
-              top: walkBaselineY - 14,
-              width: 210 * charScale,
-              height: 30 * charScale,
-              borderRadius: '50%',
-              background: 'rgba(26, 18, 14, 0.22)',
-            }}
-          />
-          <div style={{position: 'absolute', left: trogPos.left, top: trogPos.top}}>
-            <CharacterClipActor character="troglodita" clip={trogClip} scale={charScale} />
-          </div>
-        </>
+        <div style={{position: 'absolute', left: trogPos.left, top: trogPos.top}}>
+          <CharacterClipActor character="troglodita" clip={trogClip} scale={trogScale} />
+        </div>
       )}
 
       {showInfo && (
-        <>
-          <div
-            style={{
-              position: 'absolute',
-              left: infoX - 100 * charScale,
-              top: walkBaselineY - 12,
-              width: 200 * charScale,
-              height: 28 * charScale,
-              borderRadius: '50%',
-              background: 'rgba(26, 18, 14, 0.20)',
-            }}
-          />
-          <div style={{position: 'absolute', left: infoPos.left, top: infoPos.top + 4}}>
-            <CharacterClipActor character="informatico" clip={infoClip} scale={charScale * 0.98} />
-          </div>
-        </>
+        <div style={{position: 'absolute', left: infoPos.left, top: infoPos.top}}>
+          <CharacterClipActor character="informatico" clip={infoClip} scale={infoScale} />
+        </div>
       )}
 
       {/* Layer 3: Foreground Accents */}

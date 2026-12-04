@@ -15,6 +15,8 @@ interface ClipSpec {
   loop: boolean;
   width: number;
   height: number;
+  /** Distance (px at scale=1) from top of actor box to the lowest foot sole */
+  footY: number;
 }
 
 /**
@@ -30,6 +32,7 @@ export const CHARACTER_CLIPS: Record<ReusableClipName, ClipSpec> = {
     loop: true,
     width: 820,
     height: 760,
+    footY: 671,
   },
   walk_left: {
     action: 'walk_left',
@@ -38,6 +41,7 @@ export const CHARACTER_CLIPS: Record<ReusableClipName, ClipSpec> = {
     loop: true,
     width: 820,
     height: 760,
+    footY: 671,
   },
   front_idle: {
     action: 'front_idle',
@@ -46,6 +50,7 @@ export const CHARACTER_CLIPS: Record<ReusableClipName, ClipSpec> = {
     loop: true,
     width: 920,
     height: 700,
+    footY: 693,
   },
   front_talk: {
     action: 'front_talk',
@@ -54,6 +59,7 @@ export const CHARACTER_CLIPS: Record<ReusableClipName, ClipSpec> = {
     loop: false,
     width: 920,
     height: 700,
+    footY: 693,
   },
   walk_and_talk_right: {
     action: 'walk_and_talk_side',
@@ -62,7 +68,27 @@ export const CHARACTER_CLIPS: Record<ReusableClipName, ClipSpec> = {
     loop: false,
     width: 820,
     height: 760,
+    footY: 671,
   },
+};
+
+const CHARACTER_CLIP_FOOT_Y_OVERRIDES: Record<string, Partial<Record<ReusableClipName, number>>> = {
+  informatico: {
+    walk_right: 678,
+    walk_left: 678,
+  },
+};
+
+/**
+ * Returns the distance in pixels (at scale=1) from the top of the CharacterClipActor
+ * container to the character's planted foot sole, so scenes can align feet directly
+ * onto a ground shadow baseline without floating.
+ */
+export const getClipFootOffset = (
+  clip: ReusableClipName,
+  character: string = 'troglodita',
+): number => {
+  return CHARACTER_CLIP_FOOT_Y_OVERRIDES[character]?.[clip] ?? CHARACTER_CLIPS[clip].footY;
 };
 
 export interface CharacterClipActorProps {
