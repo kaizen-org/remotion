@@ -184,11 +184,27 @@ def _bind_vertical_chain(obj, arm_obj, bone_names, split_zs, blend_half: float =
                     vg.add([v.index], w, "REPLACE")
 
 
+def _slice_x_center_norm(rgba: np.ndarray, y_lo_frac: float, y_hi_frac: float) -> float:
+    """
+    Returns the horizontal center of opaque pixels within vertical slice [y_lo_frac..y_hi_frac]
+    in normalized offset [-0.5 .. +0.5] relative to the image's own horizontal center.
+    (y=0 is bottom, y=1 is top in Blender pixel arrays.)
+    """
+    h, w, _ = rgba.shape
+    y0 = max(0, int(h * y_lo_frac))
+    y1 = min(h, int(h * y_hi_frac))
+    _, xs = np.where(rgba[y0:y1, :, 3] > 0.1)
+    if len(xs) == 0:
+        return 0.0
+    cx = 0.5 * (float(xs.min()) + float(xs.max()))
+    return (cx / float(w)) - 0.5
+
+
 def build_layered_side_character(_unused_img, arm_obj, view: str = "side_right", character: str = "troglodita"):
     """
     Loads clean cutout torso + 2x2 limbs sheet for ANY `<character>` in `side_right` OR `side_left`,
-    places all 5 layers at exact anatomical joints & depth order (Near Leg IN FRONT of Far Leg!),
-    and binds each layer ONLY to its own bones.
+    auto-aligns each leg's hip cap directly onto the torso's waist center (so protruding sneaker
+    toes never shift the hip backward!), and binds each layer ONLY to its own bones.
     """
     base_dir = os.path.abspath("public/characters")
     if view == "side_left":
@@ -206,8 +222,8 @@ def build_layered_side_character(_unused_img, arm_obj, view: str = "side_right",
 
     torso_img = bpy.data.images.load(torso_path)
     tw, th = torso_img.size
-    torso_rgba = _remove_outer_white(
-        np.array(torso_img.pixels[:], dtype=np.float32).reshape((th, tw, 4))
+    torso_rgba = _crop_to_opaque(
+        _remove_outer_white(np.array(torso_img.pixels[:], dtype=np.float32).reshape((th, tw, 4)))
     )
 
     limbs_img = bpy.data.images.load(limbs_path)
@@ -217,34 +233,47 @@ def build_layered_side_character(_unused_img, arm_obj, view: str = "side_right",
 
     near_arm_rgba = _crop_to_opaque(_remove_outer_white(limbs_rgba[my:, :mx, :]))
     far_arm_raw = _crop_to_opaque(_remove_outer_white(limbs_rgba[my:, mx:, :]))
-    # For side_right, top-right arm in sheet faces left -> flip horizontally so thumb faces right.
-    # For side_left, troglodita_side_left_limbs.png already has all 4 limbs facing left!
     far_arm_rgba = np.ascontiguousarray(far_arm_raw[:, ::-1, :]) if view == "side_right" else far_arm_raw
     near_leg_rgba = _crop_to_opaque(_remove_outer_white(limbs_rgba[:my, :mx, :]))
     far_leg_rgba = _crop_to_opaque(_remove_outer_white(limbs_rgba[:my, mx:, :]))
 
+    # Measure torso waist center in world X so legs attach directly under the waist for ANY body width!
+    torso_h = 1.16
+    torso_w = torso_h * (torso_rgba.shape[1] / float(torso_rgba.shape[0]))
+    waist_world_x = _slice_x_center_norm(torso_rgba, 0.0, 0.14) * torso_w
+
+    leg_h = 0.80  # z_bottom=0.04 -> z_top=0.84 (tucked cleanly under torso hem z=0.77!)
+    near_leg_w = leg_h * (near_leg_rgba.shape[1] / float(near_leg_rgba.shape[0]))
+    far_leg_w = leg_h * (far_leg_rgba.shape[1] / float(far_leg_rgba.shape[0]))
+
+    # Shift each leg so its HIP CAP (top 18% of leg) lands squarely on waist_world_x!
+    near_hip_off = _slice_x_center_norm(near_leg_rgba, 0.82, 1.0) * near_leg_w
+    far_hip_off = _slice_x_center_norm(far_leg_rgba, 0.82, 1.0) * far_leg_w
+    near_leg_cx = waist_world_x - near_hip_off
+    far_leg_cx = (waist_world_x + 0.015 * d) - far_hip_off
+
     # Exact anatomical depth order (front to back along World +Y):
     # NearArm (-0.04) -> TorsoHead (0.00) -> NearLeg (+0.015) -> FarLeg (+0.030) -> FarArm (+0.045)
     torso_obj = _build_plane_part(
-        "Layer_TorsoHead", torso_rgba, center_x=0.0, y_depth=0.000, z_bottom=0.0, height_world=2.0, sub_x=48, sub_y=48
+        "Layer_TorsoHead", torso_rgba, center_x=0.0, y_depth=0.000, z_bottom=0.77, height_world=torso_h, sub_x=48, sub_y=48
     )
     near_arm_obj = _build_plane_part(
-        "Layer_NearArm", near_arm_rgba, center_x=-0.06 * d, y_depth=-0.040, z_bottom=0.64, height_world=0.76, sub_x=24, sub_y=44
+        "Layer_NearArm", near_arm_rgba, center_x=waist_world_x - 0.02 * d, y_depth=-0.040, z_bottom=0.64, height_world=0.76, sub_x=24, sub_y=44
     )
     far_arm_obj = _build_plane_part(
-        "Layer_FarArm", far_arm_rgba, center_x=0.04 * d, y_depth=0.045, z_bottom=0.64, height_world=0.76, sub_x=24, sub_y=44
+        "Layer_FarArm", far_arm_rgba, center_x=waist_world_x + 0.03 * d, y_depth=0.045, z_bottom=0.64, height_world=0.76, sub_x=24, sub_y=44
     )
     near_leg_obj = _build_plane_part(
-        "Layer_NearLeg", near_leg_rgba, center_x=-0.02 * d, y_depth=0.015, z_bottom=0.04, height_world=0.84, sub_x=28, sub_y=48
+        "Layer_NearLeg", near_leg_rgba, center_x=near_leg_cx, y_depth=0.015, z_bottom=0.04, height_world=leg_h, sub_x=28, sub_y=48
     )
     far_leg_obj = _build_plane_part(
-        "Layer_FarLeg", far_leg_rgba, center_x=0.03 * d, y_depth=0.030, z_bottom=0.04, height_world=0.84, sub_x=28, sub_y=48
+        "Layer_FarLeg", far_leg_rgba, center_x=far_leg_cx, y_depth=0.030, z_bottom=0.04, height_world=leg_h, sub_x=28, sub_y=48
     )
 
     _bind_vertical_chain(torso_obj, arm_obj, ["head", "spine"], [1.46], blend_half=0.03)
     _bind_vertical_chain(near_arm_obj, arm_obj, ["arm_near_upper", "arm_near_lower"], [1.02], blend_half=0.04)
     _bind_vertical_chain(far_arm_obj, arm_obj, ["arm_far_upper", "arm_far_lower"], [1.02], blend_half=0.04)
-    _bind_vertical_chain(near_leg_obj, arm_obj, near_leg_bones, [0.48, 0.22], blend_half=0.04)
-    _bind_vertical_chain(far_leg_obj, arm_obj, far_leg_bones, [0.48, 0.22], blend_half=0.04)
+    _bind_vertical_chain(near_leg_obj, arm_obj, near_leg_bones, [0.47, 0.22], blend_half=0.04)
+    _bind_vertical_chain(far_leg_obj, arm_obj, far_leg_bones, [0.47, 0.22], blend_half=0.04)
 
     return [near_arm_obj, torso_obj, near_leg_obj, far_leg_obj, far_arm_obj]

@@ -9,7 +9,11 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from 'remotion';
-import {CharacterClipActor, ReusableClipName} from '../rig/CharacterClipActor';
+import {
+  CharacterClipActor,
+  getClipFootOffset,
+  ReusableClipName,
+} from '../rig/CharacterClipActor';
 
 const INK = '#1e1612';
 
@@ -116,12 +120,13 @@ export const CharacterShowcaseScene: React.FC = () => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
 
+  const groundY = 923;
+
   // Horizontal motion synced cleanly to walk_right (0..105) and walk_left (345..450)
   let charX = 520;
   let activeClip: ReusableClipName = 'front_idle';
   let clipStartFrame = 0;
   let stageLabel = '';
-  let charTop = 215;
 
   if (frame < 105) {
     activeClip = 'walk_right';
@@ -130,19 +135,16 @@ export const CharacterShowcaseScene: React.FC = () => {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
     });
-    charTop = 215;
     stageLabel = '1. Caminando hacia la derecha (walk_right)';
   } else if (frame < 180) {
     activeClip = 'front_idle';
     clipStartFrame = 105;
     charX = 470;
-    charTop = 250;
     stageLabel = '2. De frente callado (front_idle)';
   } else if (frame < 345) {
     activeClip = 'front_talk';
     clipStartFrame = 180;
     charX = 470;
-    charTop = 250;
     stageLabel = '3. De frente hablando con lip-sync (front_talk)';
   } else {
     activeClip = 'walk_left';
@@ -151,9 +153,10 @@ export const CharacterShowcaseScene: React.FC = () => {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
     });
-    charTop = 215;
     stageLabel = '4. Caminando hacia la izquierda (walk_left)';
   }
+
+  const charTop = groundY - getClipFootOffset(activeClip, 'troglodita');
 
   // Floating explainer card during front_talk (frames 185..340)
   const cardScale =
@@ -170,19 +173,6 @@ export const CharacterShowcaseScene: React.FC = () => {
       </Sequence>
 
       <StreetStageBackground frame={frame} fps={fps} />
-
-      {/* Ground contact shadow under character */}
-      <div
-        style={{
-          position: 'absolute',
-          left: charX + 300,
-          top: 905,
-          width: 240,
-          height: 36,
-          borderRadius: '50%',
-          background: 'rgba(30, 22, 18, 0.22)',
-        }}
-      />
 
       {/* Reusable Character Clip Actor */}
       <div
