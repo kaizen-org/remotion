@@ -36,7 +36,7 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         width={1920}
         height={1080}
-        defaultProps={{previewWalk: true, showGuides: false, backend: 'svg'}}
+        defaultProps={{character: 'both', previewWalk: true, showGuides: false}}
       />
       <Composition
         id="DualCharactersShowcase"

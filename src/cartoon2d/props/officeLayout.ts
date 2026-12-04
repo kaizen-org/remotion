@@ -1,33 +1,38 @@
-export const OFFICE_INK = '#1e1612';
+export const OFFICE_INK = '#1a120e';
 
 export const OFFICE_STROKE = {
-  heavy: 6,
-  medium: 4.5,
-  thin: 3,
+  heavy: 4.5,
+  medium: 3.2,
+  fine: 1.8,
 } as const;
 
 export const OFFICE_PALETTE = {
-  wallTop: '#eef2f5',
-  wallLower: '#dde4ea',
-  baseboard: '#9aa8b6',
-  floorBase: '#d6c1a3',
-  floorPlank: '#c3ab89',
-  deskWood: '#c98e5b',
-  deskWoodDark: '#a87042',
-  deskFrame: '#36414d',
-  chairFabric: '#43586b',
-  chairDark: '#2c3a47',
-  monitorCase: '#232830',
-  monitorScreen: '#1a2d3d',
-  monitorGlow: '#6be5ff',
-  monitorAccent: '#ff8c42',
-  rackBody: '#242b33',
-  rackInner: '#171c22',
-  rackBay: '#323c47',
-  vendingBody: '#d9483b',
-  vendingBodyDark: '#b33429',
-  vendingGlass: '#bfe8ff',
-  vendingTrim: '#f4ead5',
+  wallTop: '#e8edf2',
+  wallMid: '#d8e0e8',
+  wallLower: '#c7d1dc',
+  baseboard: '#7f8c99',
+  floorLight: '#d8be98',
+  floorDark: '#b9976c',
+  floorSeam: '#9c7b52',
+  deskWood: '#c88750',
+  deskWoodHighlight: '#dfa46f',
+  deskWoodShade: '#9e6334',
+  deskFrame: '#2d3640',
+  deskFrameHighlight: '#455261',
+  chairFabric: '#394b5c',
+  chairShade: '#263340',
+  chairHighlight: '#51687d',
+  monitorCase: '#20262e',
+  monitorBezel: '#323b47',
+  monitorScreen: '#142433',
+  monitorGlow: '#5ce1ff',
+  rackBody: '#222933',
+  rackShade: '#151a21',
+  rackBay: '#2e3845',
+  vendingBody: '#c93b32',
+  vendingHighlight: '#e3554b',
+  vendingShade: '#962720',
+  vendingTrim: '#f2e8d5',
 } as const;
 
 export type OfficeStopId =
@@ -48,7 +53,7 @@ export interface OfficeAnchorPoint {
   standX: number;
   /** Recommended character Y baseline (feet) */
   standY: number;
-  /** Recommended facing direction (-1 = right, 1 = left/camera) */
+  /** Recommended facing direction (-1 = left, 1 = right) */
   recommendedFacing: 1 | -1;
 }
 
@@ -66,61 +71,60 @@ export interface OfficeStageAnchors {
 }
 
 /**
- * Canonical spatial anchors for the 1920x1080 office stage.
- * Furniture sits along y ≈ 795..810 against the back wall, leaving a wide
- * unobstructed foreground corridor around walkBaselineY = 945.
+ * Canonical spatial anchors for the 1920x1080 office stage, calibrated to
+ * the illustrated Blender 2D CharacterClipActor proportions (troglodita & informatico).
  */
 export const OFFICE_STAGE_ANCHORS: OfficeStageAnchors = {
   width: 1920,
   height: 1080,
-  floorTopY: 770,
+  floorTopY: 820,
   walkBaselineY: 945,
-  walkXRange: [150, 1770] as const,
+  walkXRange: [180, 1740] as const,
   stops: {
     serverRack: {
       id: 'serverRack',
       label: 'Rack de Servidores',
-      propX: 175,
-      propBaseY: 800,
-      standX: 210,
+      propX: 165,
+      propBaseY: 845,
+      standX: 220,
       standY: 945,
-      recommendedFacing: 1,
+      recommendedFacing: -1,
     },
     deskFront1: {
       id: 'deskFront1',
       label: 'Puesto Frente 1',
-      propX: 500,
-      propBaseY: 805,
-      standX: 500,
+      propX: 495,
+      propBaseY: 845,
+      standX: 495,
       standY: 945,
       recommendedFacing: 1,
     },
     deskFront2: {
       id: 'deskFront2',
       label: 'Puesto Frente 2',
-      propX: 870,
-      propBaseY: 805,
-      standX: 870,
+      propX: 885,
+      propBaseY: 845,
+      standX: 885,
       standY: 945,
       recommendedFacing: 1,
     },
     deskSide: {
       id: 'deskSide',
       label: 'Puesto Lateral',
-      propX: 1280,
-      propBaseY: 810,
+      propX: 1295,
+      propBaseY: 845,
       standX: 1280,
       standY: 945,
-      recommendedFacing: -1,
+      recommendedFacing: 1,
     },
     vendingMachine: {
       id: 'vendingMachine',
       label: 'Máquina de Refrescos',
-      propX: 1700,
-      propBaseY: 805,
-      standX: 1650,
+      propX: 1715,
+      propBaseY: 845,
+      standX: 1640,
       standY: 945,
-      recommendedFacing: -1,
+      recommendedFacing: 1,
     },
   },
 };
