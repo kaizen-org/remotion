@@ -1,4 +1,5 @@
 import React from 'react';
+import {createFrameUrl} from '../assets/clipLoader';
 import {CHARACTER_CATALOG, CHARACTER_IDS} from '../catalog/characters';
 import {STAGE_CATALOG, STAGE_IDS} from '../catalog/stages';
 import {CharacterId, StageId} from '../types';
@@ -44,7 +45,11 @@ export const SelectorOverlay: React.FC<SelectorOverlayProps> = ({
                   >
                     <img
                       alt=""
-                      src={`/blender_renders/${character.clips.front_idle.actionFolder}/frame_0001.png`}
+                      src={createFrameUrl(
+                        character.clips.front_idle.actionFolder,
+                        0,
+                        character.clips.front_idle.frameStep,
+                      )}
                     />
                     <strong>{character.displayName}</strong>
                     <span>{character.subtitle}</span>

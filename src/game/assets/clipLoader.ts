@@ -22,13 +22,15 @@ export interface ClipLoaderOptions {
 
 const cache = new Map<CharacterId, Promise<LoadedCharacterAssets>>();
 const GAME_CLIPS: readonly GameClipName[] = ['front_idle', 'walk_left', 'walk_right'];
+const publicBasePath =
+  typeof document === 'undefined' ? '/' : new URL('.', document.baseURI).pathname;
 
 export const createFrameUrl = (
   actionFolder: string,
   frameIndex: number,
   frameStep: number,
 ): string =>
-  `/blender_renders/${actionFolder}/frame_${String(frameIndex * frameStep + 1).padStart(4, '0')}.png`;
+  `${publicBasePath}blender_renders/${actionFolder}/frame_${String(frameIndex * frameStep + 1).padStart(4, '0')}.png`;
 
 const decodeWithImage = (url: string): Promise<HTMLImageElement> =>
   new Promise((resolve, reject) => {
