@@ -8,6 +8,8 @@ import {CoffeeShopInteractionScene} from './cartoon2d/scenes/CoffeeShopInteracti
 import {TPoseCalibrationScene} from './cartoon2d/scenes/TPoseCalibrationScene';
 import {WalkAndTalkScene} from './cartoon2d/scenes/WalkAndTalkScene';
 import {CharacterShowcaseScene} from './cartoon2d/scenes/CharacterShowcaseScene';
+import {DualCharactersScene} from './cartoon2d/scenes/DualCharactersScene';
+import {OfficeStageScene} from './cartoon2d/scenes/OfficeStageScene';
 
 const ThreeSceneWrapper: React.FC<{mode?: 'waveAndJump' | 'walk'}> = ({mode = 'waveAndJump'}) => (
   <AbsoluteFill style={{backgroundColor: '#f5efe6', alignItems: 'center', justifyContent: 'center'}}>
@@ -27,6 +29,23 @@ const SvgSceneWrapper: React.FC<{mode?: 'waveAndJump' | 'walk'; isTalking?: bool
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="TrogloditaOfficeStage"
+        component={OfficeStageScene}
+        durationInFrames={240}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{previewWalk: true, showGuides: false, backend: 'svg'}}
+      />
+      <Composition
+        id="DualCharactersShowcase"
+        component={DualCharactersScene}
+        durationInFrames={360}
+        fps={30}
+        width={1920}
+        height={1080}
+      />
       <Composition
         id="TrogloditaFullShowcase"
         component={CharacterShowcaseScene}
