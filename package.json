@@ -1,0 +1,36 @@
+{
+  "name": "troglodita-remotion",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "remotion studio",
+    "build": "remotion bundle",
+    "render": "remotion render TrogloditaWalkAndTalk out/troglodita_walk_and_talk.mp4",
+    "render:showcase": "remotion render TrogloditaFullShowcase out/troglodita_showcase.mp4",
+    "render:cafe": "remotion render CoffeeShopCartoon2D out/coffee_shop_2d.mp4",
+    "blender:walk": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --action walk --frames 24",
+    "blender:walk-side": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --view side_right --action walk --frames 24 --save-blend blender_pipeline/troglodita_side_rig.blend",
+    "blender:walk-left": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --view side_left --action walk --frames 24 --out-name walk_left --save-blend blender_pipeline/troglodita_side_left_rig.blend",
+    "blender:front-idle": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --view front --action idle --frames 48 --out-name front_idle",
+    "blender:front-talk": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --view front --action talk --lipsync src/cartoon2d/animation/voz_lipsync.json --max-frames 166 --step 2 --out-name front_talk",
+    "blender:walk-talk": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --action walk_and_talk --lipsync src/cartoon2d/animation/voz_lipsync.json --step 2 --res 720",
+    "blender:walk-talk-side": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --view side_right --action walk_and_talk --lipsync src/cartoon2d/animation/voz_lipsync.json --step 2 --res 720 --save-blend blender_pipeline/troglodita_side_rig.blend",
+    "blender:wave": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --action wave --frames 24",
+    "blender:idle": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --action idle --frames 24"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "@remotion/three": "^4.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.0",
+    "three": "^0.170.0",
+    "@react-three/fiber": "^8.17.10"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@types/three": "^0.170.0",
+    "typescript": "^5.7.2"
+  }
+}

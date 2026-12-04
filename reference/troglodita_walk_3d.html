@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <title>Troglodita 3D — webgl_animation_walk Clone</title>
+  <style>
+    html, body { margin: 0; padding: 0; overflow: hidden; background: #5e5d5d; font-family: system-ui, -apple-system, sans-serif; }
+    #info {
+      position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+      color: #f4efe6; background: rgba(20, 20, 22, 0.55); backdrop-filter: blur(6px);
+      padding: 8px 16px; border-radius: 999px; font-size: 13px; letter-spacing: 0.2px;
+      pointer-events: none; user-select: none; text-align: center;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    kbd {
+      background: rgba(255,255,255,0.16); padding: 2px 6px; border-radius: 4px;
+      font-family: ui-monospace, monospace; font-size: 12px;
+    }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../node_modules/three/build/three.module.js",
+        "three/addons/": "../node_modules/three/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="info">
+    <strong>Troglodita 3D Walk (TripoSR + Blender Rig)</strong> &mdash;
+    <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> o <kbd>Flechas</kbd> para andar &middot;
+    <kbd>Shift</kbd> para correr &middot; Arrastra para orbitar
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+
+    const controlsState = {
+      key: [0, 0, 0],
+      ease: new THREE.Vector3(),
+      position: new THREE.Vector3(),
+      up: new THREE.Vector3(0, 1, 0),
+      rotate: new THREE.Quaternion(),
+      current: 'Idle',
+      fadeDuration: 0.5,
+      runVelocity: 5,
+      walkVelocity: 1.8,
+      rotateSpeed: 0.05,
+      floorDecale: (50 / 16) * 4,
+    };
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    camera.position.set(0, 2, -5);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x5e5d5d);
+    scene.fog = new THREE.Fog(0x5e5d5d, 2, 20);
+
+    const group = new THREE.Group();
+    scene.add(group);
+
+    const followGroup = new THREE.Group();
+    scene.add(followGroup);
+
+    const dirLight = new THREE.DirectionalLight(0xffffff, 3.2);
+    dirLight.position.set(-2, 5, -3);
+    dirLight.castShadow = true;
+    const d = 2.5;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 10;
+    dirLight.shadow.mapSize.set(1024, 1024);
+    followGroup.add(dirLight);
+    followGroup.add(dirLight.target);
+
+    scene.add(new THREE.HemisphereLight(0xfff5e4, 0x3b3b45, 1.45));
+
+    const bulb = new THREE.Mesh(
+      new THREE.SphereGeometry(0.03, 12, 12),
+      new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffee, emissiveIntensity: 3 })
+    );
+    const pointLight = new THREE.PointLight(0xffee88, 2, 500, 2);
+    pointLight.castShadow = true;
+    pointLight.position.set(1, 0.1, -3);
+    pointLight.add(bulb);
+    scene.add(pointLight);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setPixelRatio(window.devicePixelRatio);
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 0.85;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    document.body.appendChild(renderer.domElement);
+
+    const orbitControls = new OrbitControls(camera, renderer.domElement);
+    orbitControls.target.set(0, 1, 0);
+    orbitControls.enableDamping = true;
+    orbitControls.enablePan = false;
+    orbitControls.maxPolarAngle = Math.PI / 2 - 0.05;
+    orbitControls.update();
+
+    const texLoader = new THREE.TextureLoader();
+    const loadTex = (path, srgb = true) => {
+      const t = texLoader.load(path);
+      t.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+      return t;
+    };
+
+    const floorDiff = loadTex('../public/troglodita3d/checker_diffuse.png', true);
+    floorDiff.wrapS = floorDiff.wrapT = THREE.RepeatWrapping;
+    floorDiff.repeat.set(16, 16);
+
+    const floorNorm = loadTex('../public/troglodita3d/checker_normal.png', false);
+    floorNorm.wrapS = floorNorm.wrapT = THREE.RepeatWrapping;
+    floorNorm.repeat.set(16, 16);
+
+    const floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(50, 50),
+      new THREE.MeshStandardMaterial({
+        map: floorDiff,
+        normalMap: floorNorm,
+        normalScale: new THREE.Vector2(0.5, 0.5),
+        color: 0x404040,
+        roughness: 0.85,
+        depthWrite: false,
+      })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    floor.receiveShadow = true;
+    scene.add(floor);
+
+    let mixer = null;
+    let actions = null;
+    const clock = new THREE.Clock();
+
+    const gltfLoader = new GLTFLoader();
+    gltfLoader.load('../public/troglodita3d/troglodita_rigged.glb', (gltf) => {
+      const model = gltf.scene;
+      model.traverse((obj) => {
+        if (obj.isMesh) {
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+        }
+      });
+      group.add(model);
+
+      mixer = new THREE.AnimationMixer(model);
+      const findClip = (name) => gltf.animations.find((c) => c.name === name) || gltf.animations[0];
+      actions = {
+        Idle: mixer.clipAction(findClip('Idle')),
+        Walk: mixer.clipAction(findClip('Walk')),
+        Run: mixer.clipAction(findClip('Run')),
+      };
+      actions.Idle.play();
+      actions.Walk.enabled = false;
+      actions.Run.enabled = false;
+    });
+
+    function setAction(name) {
+      if (!actions || controlsState.current === name) return;
+      const oldAction = actions[controlsState.current];
+      const currentAction = actions[name];
+      controlsState.current = name;
+
+      currentAction.enabled = true;
+      currentAction.setEffectiveTimeScale(1);
+      currentAction.setEffectiveWeight(1);
+
+      if (oldAction !== actions.Idle && currentAction !== actions.Idle) {
+        currentAction.time = oldAction.time * (currentAction.getClip().duration / oldAction.getClip().duration);
+      } else {
+        currentAction.time = 0;
+      }
+      oldAction.crossFadeTo(currentAction, controlsState.fadeDuration, true);
+      currentAction.play();
+    }
+
+    function updateCharacter(delta) {
+      if (!mixer || !actions) {
+        orbitControls.update();
+        return;
+      }
+      const key = controlsState.key;
+      const active = key[0] !== 0 || key[1] !== 0;
+      const play = active ? (key[2] ? 'Run' : 'Walk') : 'Idle';
+      setAction(play);
+
+      if (controlsState.current !== 'Idle') {
+        const velocity = controlsState.current === 'Run' ? controlsState.runVelocity : controlsState.walkVelocity;
+        controlsState.ease.set(key[1], 0, key[0]).multiplyScalar(velocity * delta);
+        const angle = Math.atan2(camera.position.x - orbitControls.target.x, camera.position.z - orbitControls.target.z);
+        controlsState.ease.applyAxisAngle(controlsState.up, angle);
+
+        const moveAngle = Math.atan2(controlsState.ease.x, controlsState.ease.z);
+        controlsState.rotate.setFromAxisAngle(controlsState.up, moveAngle);
+        group.quaternion.rotateTowards(controlsState.rotate, controlsState.rotateSpeed);
+
+        controlsState.position.add(controlsState.ease);
+        group.position.copy(controlsState.position);
+        followGroup.position.copy(controlsState.position);
+        camera.position.add(controlsState.ease);
+        orbitControls.target.copy(controlsState.position).add(new THREE.Vector3(0, 1, 0));
+
+        floor.position.x = Math.floor(controlsState.position.x / controlsState.floorDecale) * controlsState.floorDecale;
+        floor.position.z = Math.floor(controlsState.position.z / controlsState.floorDecale) * controlsState.floorDecale;
+      }
+
+      mixer.update(delta);
+      orbitControls.update();
+    }
+
+    function onKey(e, down) {
+      const k = controlsState.key;
+      const v = down ? 1 : 0;
+      switch (e.code) {
+        case 'ArrowUp': case 'KeyW': k[0] = down ? -1 : (k[0] === -1 ? 0 : k[0]); break;
+        case 'ArrowDown': case 'KeyS': k[0] = down ? 1 : (k[0] === 1 ? 0 : k[0]); break;
+        case 'ArrowLeft': case 'KeyA': k[1] = down ? -1 : (k[1] === -1 ? 0 : k[1]); break;
+        case 'ArrowRight': case 'KeyD': k[1] = down ? 1 : (k[1] === 1 ? 0 : k[1]); break;
+        case 'ShiftLeft': case 'ShiftRight': k[2] = v; break;
+      }
+    }
+    window.addEventListener('keydown', (e) => onKey(e, true));
+    window.addEventListener('keyup', (e) => onKey(e, false));
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      requestAnimationFrame(animate);
+      updateCharacter(Math.min(clock.getDelta(), 0.05));
+      renderer.render(scene, camera);
+    }
+    animate();
+  </script>
+</body>
+</html>
