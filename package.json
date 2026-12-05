@@ -4,6 +4,8 @@
   "private": true,
   "scripts": {
     "dev": "remotion studio",
+    "game": "vite --host 0.0.0.0",
+    "build:game": "vite build",
     "build": "remotion bundle",
     "render": "remotion render TrogloditaWalkAndTalk out/troglodita_walk_and_talk.mp4",
     "render:showcase": "remotion render TrogloditaFullShowcase out/troglodita_showcase.mp4",
@@ -20,18 +22,21 @@
     "blender:idle": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --action idle --frames 24"
   },
   "dependencies": {
+    "@react-three/fiber": "^8.17.10",
     "@remotion/cli": "^4.0.0",
     "@remotion/three": "^4.0.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "remotion": "^4.0.0",
-    "three": "^0.170.0",
-    "@react-three/fiber": "^8.17.10"
+    "three": "^0.170.0"
   },
   "devDependencies": {
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@types/three": "^0.170.0",
-    "typescript": "^5.7.2"
+    "@vitejs/plugin-react": "^4.7.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
   }
 }
