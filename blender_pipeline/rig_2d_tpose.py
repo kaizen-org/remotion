@@ -38,6 +38,7 @@ from routines import (
     apply_idle_breathing,
     apply_talk_gestures,
     apply_talk_gestures_side,
+    apply_turn_transition,
     apply_walk_natural,
     apply_walk_side,
     apply_wave_overlay,
@@ -71,7 +72,17 @@ def parse_args():
     parser.add_argument(
         "--action",
         default="walk",
-        choices=["walk", "idle", "talk", "wave", "walk_and_talk"],
+        choices=[
+            "walk",
+            "idle",
+            "talk",
+            "wave",
+            "walk_and_talk",
+            "turn_right_to_front",
+            "turn_left_to_front",
+            "turn_front_to_right",
+            "turn_front_to_left",
+        ],
         help="Animation clip to bake and render",
     )
     parser.add_argument(
@@ -547,9 +558,146 @@ def setup_camera_and_render(scene, out_folder: str, frame_count: int, step: int,
     scene.render.filepath = os.path.join(out_folder, "frame_")
 
 
+def _normalize_turn_frame(path: str, res: int, target_char_h: int, target_bottom: int):
+    """Aligns front-rig turn frames to the exact char_h and footY baseline of side/3q frames."""
+    img = bpy.data.images.load(path)
+    w, h = img.size
+    px = np.array(img.pixels[:], dtype=np.float32).reshape((h, w, 4))
+    top_down = px[::-1, :, :].copy()
+    td_ys, td_xs = np.where(top_down[:, :, 3] > 0.08)
+    if len(td_ys) == 0:
+        return
+
+    y0, y1 = int(td_ys.min()), int(td_ys.max())
+    x0, x1 = int(td_xs.min()), int(td_xs.max())
+    crop = top_down[y0 : y1 + 1, x0 : x1 + 1, :]
+    ch, cw = crop.shape[:2]
+
+    scale = target_char_h / float(ch)
+    new_h = target_char_h
+    new_w = max(1, int(round(cw * scale)))
+
+    gy = np.clip((np.arange(new_h) / scale), 0, ch - 1)
+    gx = np.clip((np.arange(new_w) / scale), 0, cw - 1)
+    y_lo = np.floor(gy).astype(int)
+    x_lo = np.floor(gx).astype(int)
+    y_hi = np.minimum(ch - 1, y_lo + 1)
+    x_hi = np.minimum(cw - 1, x_lo + 1)
+    wy = (gy - y_lo)[:, None, None]
+    wx = (gx - x_lo)[None, :, None]
+
+    resized = (
+        crop[y_lo[:, None], x_lo[None, :]] * (1 - wy) * (1 - wx)
+        + crop[y_hi[:, None], x_lo[None, :]] * wy * (1 - wx)
+        + crop[y_lo[:, None], x_hi[None, :]] * (1 - wy) * wx
+        + crop[y_hi[:, None], x_hi[None, :]] * wy * wx
+    )
+
+    canvas = np.zeros((res, res, 4), dtype=np.float32)
+    dst_y0 = max(0, target_bottom - new_h)
+    dst_x0 = max(0, (res - new_w) // 2)
+    paste_h = min(new_h, res - dst_y0)
+    paste_w = min(new_w, res - dst_x0)
+    canvas[dst_y0 : dst_y0 + paste_h, dst_x0 : dst_x0 + paste_w] = resized[:paste_h, :paste_w]
+
+    out_img = bpy.data.images.new("turn_norm", width=res, height=res, alpha=True)
+    out_img.pixels.foreach_set(canvas[::-1, :, :].ravel())
+    out_img.filepath_raw = path
+    out_img.file_format = "PNG"
+    out_img.save()
+
+
+def render_turn_sequence(character: str, action_name: str, out_folder: str, frame_count: int, res: int):
+    """Renders a 6-frame turn clip chaining side <-> 3/4 <-> front with aligned footY."""
+    to_front = action_name in ("turn_right_to_front", "turn_left_to_front")
+    direction = 1 if "right" in action_name else -1
+    side_view = "side_right" if direction == 1 else "side_left"
+    dir_name = "right" if direction == 1 else "left"
+
+    side_img_path = os.path.abspath(
+        f"public/characters/{character}_side_torso.png"
+        if direction == 1
+        else f"public/characters/{character}_side_left_torso.png"
+    )
+    q3_img_path = os.path.abspath(f"public/characters/{character}_3q_{dir_name}.png")
+    front_img_path = os.path.abspath(f"public/characters/{character}_tpose.png")
+
+    # Match exact foot baseline and height of walk_side at 720p
+    base_h, base_bottom = (536, 639) if character == "informatico" else (531, 632)
+    target_char_h = int(round(base_h * (res / 720.0)))
+    target_bottom = int(round(base_bottom * (res / 720.0)))
+
+    os.makedirs(out_folder, exist_ok=True)
+    stage_order = ("side", "3q", "front") if to_front else ("front", "3q", "side")
+
+    for f in range(1, frame_count + 1):
+        progress = (f - 1) / float(max(1, frame_count - 1))
+        stage_idx = min(2, int((f - 1) * 3 // max(1, frame_count)))
+        rig_kind = stage_order[stage_idx]
+
+        clear_scene()
+        scene = bpy.context.scene
+
+        if rig_kind == "side":
+            img = bpy.data.images.load(side_img_path)
+            remove_outer_white_background(img)
+            arm_obj = build_2d_armature(view=side_view)
+            build_layered_side_character(img, arm_obj, view=side_view, character=character)
+        elif rig_kind == "3q":
+            img = bpy.data.images.load(q3_img_path)
+            arm_obj = build_2d_armature(view="front")
+            mesh_obj, _, _ = build_2d_character_mesh(img)
+            bind_mesh_to_armature(mesh_obj, arm_obj, view="front")
+        else:
+            img = bpy.data.images.load(front_img_path)
+            remove_outer_white_background(img)
+            arm_obj = build_2d_armature(view="front")
+            mesh_obj, _, _ = build_2d_character_mesh(img)
+            bind_mesh_to_armature(mesh_obj, arm_obj, view="front")
+
+        bpy.context.view_layer.objects.active = arm_obj
+        bpy.ops.object.mode_set(mode="POSE")
+        pb = arm_obj.pose.bones
+        for b in pb:
+            b.rotation_mode = "XYZ"
+        apply_turn_transition(pb, progress, direction=direction, to_front=to_front, rig_kind=rig_kind)
+        bpy.ops.object.mode_set(mode="OBJECT")
+
+        bpy.ops.object.camera_add(location=(0.0, -5.0, 1.02), rotation=(math.radians(90.0), 0.0, 0.0))
+        cam = bpy.context.active_object
+        cam.data.type = "ORTHO"
+        cam.data.ortho_scale = 2.55
+        scene.camera = cam
+
+        scene.render.engine = "BLENDER_EEVEE"
+        scene.render.film_transparent = True
+        scene.render.image_settings.file_format = "PNG"
+        scene.render.image_settings.color_mode = "RGBA"
+        scene.render.resolution_x = res
+        scene.render.resolution_y = res
+        scene.render.resolution_percentage = 100
+        scene.view_settings.view_transform = "Standard"
+
+        out_path = os.path.join(out_folder, f"frame_{f:04d}.png")
+        scene.render.filepath = out_path
+        bpy.ops.render.render(write_still=True)
+
+        if rig_kind in ("front", "3q"):
+            _normalize_turn_frame(out_path, res, target_char_h, target_bottom)
+
+    print(f"[OK] Rendered {action_name} ({frame_count} frames) to {out_folder}")
+
+
 def main():
     args = parse_args()
     c = args.character
+    prefix = "" if c == "troglodita" else f"{c}_"
+
+    if args.action.startswith("turn_"):
+        out_sub = args.out_name or f"{prefix}{args.action}"
+        out_folder = os.path.abspath(os.path.join(args.out_dir, out_sub))
+        render_turn_sequence(c, args.action, out_folder, args.frames, args.res)
+        return
     default_img = {
         "side_right": f"public/characters/{c}_side_torso.png",
         "side_left": f"public/characters/{c}_side_left_torso.png",

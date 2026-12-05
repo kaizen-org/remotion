@@ -26,7 +26,15 @@ describe('CHARACTER_CATALOG', () => {
       expect(cfg.physics.acceleration).toBeGreaterThan(0);
       expect(cfg.physics.friction).toBeGreaterThan(0);
 
-      const clips: GameClipName[] = ['front_idle', 'walk_left', 'walk_right'];
+      const clips: GameClipName[] = [
+        'front_idle',
+        'walk_left',
+        'walk_right',
+        'turn_right_to_front',
+        'turn_left_to_front',
+        'turn_front_to_right',
+        'turn_front_to_left',
+      ];
       for (const clip of clips) {
         const meta = cfg.clips[clip];
         const baseSpec = CHARACTER_CLIPS[clip];

@@ -355,3 +355,72 @@ def apply_talk_gestures_side(pb, t_sec: float, energy: float, is_speaking: bool,
     cur_near_low = pb["arm_near_lower"].rotation_euler[2]
     pb["arm_near_lower"].rotation_euler = (0.0, 0.0, cur_near_low - math.radians(direction * 10.0 * energy))
 
+
+def apply_turn_transition(
+    pb,
+    progress: float,
+    direction: int = 1,
+    to_front: bool = True,
+    rig_kind: str = "3q",
+):
+    """
+    6-frame turn transition routine (`progress` in [0.0 .. 1.0]) chaining
+    profile <-> 3/4 <-> front with cartoon squash & stretch, head lead, and foot settle.
+
+    `direction = +1` (right side) or `-1` (left side).
+    `rig_kind` is one of `'side'`, `'3q'`, or `'front'`.
+    """
+    p = clamp(progress, 0.0, 1.0)
+    # Mid-turn squash & stretch bell curve (peaks around p = 0.5)
+    mid_bell = math.sin(p * math.pi)
+    squash_z = 1.0 - 0.045 * mid_bell
+    stretch_x = 1.0 + 0.035 * mid_bell
+    # Slight anticipation/settle dip on pelvis
+    dip_z = -0.025 * mid_bell
+
+    turn_sign = direction * (-1.0 if to_front else 1.0)
+
+    if rig_kind == "side":
+        pb["pelvis"].location = (0.0, 0.0, dip_z)
+        pb["pelvis"].rotation_euler = (0.0, 0.0, math.radians(turn_sign * 3.0 * mid_bell))
+        pb["spine"].scale = (stretch_x, squash_z, 1.0)
+        pb["spine"].rotation_euler = (0.0, 0.0, math.radians(turn_sign * 4.0 * mid_bell))
+        pb["head"].rotation_euler = (0.0, 0.0, math.radians(turn_sign * 6.0 * mid_bell))
+        pb["arm_near_upper"].rotation_euler = (0.0, 0.0, math.radians(direction * 8.0 * mid_bell))
+        pb["arm_near_lower"].rotation_euler = (0.0, 0.0, math.radians(direction * -10.0))
+        pb["arm_far_upper"].rotation_euler = (0.0, 0.0, math.radians(direction * -6.0 * mid_bell))
+        pb["arm_far_lower"].rotation_euler = (0.0, 0.0, math.radians(direction * -8.0))
+        for leg in ("leg_right", "leg_left"):
+            pb[f"{leg}_upper"].rotation_euler = (0.0, 0.0, math.radians(direction * -4.0 * mid_bell))
+            pb[f"{leg}_lower"].rotation_euler = (0.0, 0.0, math.radians(direction * 8.0 * mid_bell))
+            if f"{leg}_foot" in pb:
+                pb[f"{leg}_foot"].rotation_euler = (0.0, 0.0, math.radians(direction * -4.0 * mid_bell))
+    elif rig_kind == "3q":
+        # 3/4 view sprite already has relaxed arms; apply subtle squash, head lead, and weight shift
+        pb["pelvis"].location = (turn_sign * 0.015 * mid_bell, 0.0, dip_z)
+        pb["pelvis"].rotation_euler = (0.0, 0.0, math.radians(turn_sign * 2.5 * mid_bell))
+        pb["spine"].scale = (stretch_x, squash_z, 1.0)
+        pb["spine"].rotation_euler = (0.0, 0.0, math.radians(turn_sign * 3.5 * mid_bell))
+        pb["head"].rotation_euler = (0.0, 0.0, math.radians(turn_sign * 5.0 * mid_bell))
+    else:
+        # Front rig: lower T-pose arms to relaxed idle stance + settle overshoot
+        settle = (1.0 - p) if to_front else p
+        pb["pelvis"].location = (0.0, 0.0, -0.014 * settle)
+        pb["pelvis"].rotation_euler = (0.0, 0.0, math.radians(turn_sign * 2.0 * settle))
+        pb["spine"].scale = (1.0 + 0.02 * settle, 1.0 - 0.02 * settle, 1.0)
+        pb["spine"].rotation_euler = (0.0, 0.0, math.radians(turn_sign * 2.5 * settle))
+        pb["head"].rotation_euler = (0.0, 0.0, math.radians(turn_sign * 4.0 * settle))
+
+        pb["arm_R_upper"].rotation_euler = (0.0, 0.0, math.radians(-64.0 - 3.0 * settle))
+        pb["arm_R_lower"].rotation_euler = (0.0, 0.0, math.radians(-10.0))
+        pb["arm_L_upper"].rotation_euler = (0.0, 0.0, math.radians(64.0 + 3.0 * settle))
+        pb["arm_L_lower"].rotation_euler = (0.0, 0.0, math.radians(10.0))
+        for side in ("R", "L"):
+            pb[f"leg_{side}_upper"].scale = (1.0, 1.0, 1.0)
+            pb[f"leg_{side}_upper"].rotation_euler = (0.0, 0.0, 0.0)
+            pb[f"leg_{side}_lower"].scale = (1.0, 1.0, 1.0)
+            pb[f"leg_{side}_lower"].rotation_euler = (0.0, 0.0, 0.0)
+            if f"foot_{side}" in pb:
+                pb[f"foot_{side}"].scale = (1.0, 1.0, 1.0)
+                pb[f"foot_{side}"].rotation_euler = (0.0, 0.0, 0.0)
+

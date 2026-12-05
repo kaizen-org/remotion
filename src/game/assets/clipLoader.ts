@@ -21,7 +21,15 @@ export interface ClipLoaderOptions {
 }
 
 const cache = new Map<CharacterId, Promise<LoadedCharacterAssets>>();
-const GAME_CLIPS: readonly GameClipName[] = ['front_idle', 'walk_left', 'walk_right'];
+const GAME_CLIPS: readonly GameClipName[] = [
+  'front_idle',
+  'walk_left',
+  'walk_right',
+  'turn_right_to_front',
+  'turn_left_to_front',
+  'turn_front_to_right',
+  'turn_front_to_left',
+];
 const publicBasePath =
   typeof document === 'undefined' ? '/' : new URL('.', document.baseURI).pathname;
 

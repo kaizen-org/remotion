@@ -19,7 +19,10 @@
     "blender:walk-talk": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --action walk_and_talk --lipsync src/cartoon2d/animation/voz_lipsync.json --step 2 --res 720",
     "blender:walk-talk-side": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --view side_right --action walk_and_talk --lipsync src/cartoon2d/animation/voz_lipsync.json --step 2 --res 720 --save-blend blender_pipeline/troglodita_side_rig.blend",
     "blender:wave": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --action wave --frames 24",
-    "blender:idle": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --action idle --frames 24"
+    "blender:idle": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --action idle --frames 24",
+    "blender:3q": "blender -b --python blender_pipeline/generate_3q_views.py",
+    "blender:turns": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --character troglodita --action turn_right_to_front --frames 6 && blender -b --python blender_pipeline/rig_2d_tpose.py -- --character troglodita --action turn_left_to_front --frames 6 && blender -b --python blender_pipeline/rig_2d_tpose.py -- --character troglodita --action turn_front_to_right --frames 6 && blender -b --python blender_pipeline/rig_2d_tpose.py -- --character troglodita --action turn_front_to_left --frames 6",
+    "blender:turns-informatico": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --character informatico --action turn_right_to_front --frames 6 && blender -b --python blender_pipeline/rig_2d_tpose.py -- --character informatico --action turn_left_to_front --frames 6 && blender -b --python blender_pipeline/rig_2d_tpose.py -- --character informatico --action turn_front_to_right --frames 6 && blender -b --python blender_pipeline/rig_2d_tpose.py -- --character informatico --action turn_front_to_left --frames 6"
   },
   "dependencies": {
     "@react-three/fiber": "^8.17.10",

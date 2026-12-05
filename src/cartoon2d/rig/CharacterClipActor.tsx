@@ -6,7 +6,11 @@ export type ReusableClipName =
   | 'walk_left'
   | 'front_idle'
   | 'front_talk'
-  | 'walk_and_talk_right';
+  | 'walk_and_talk_right'
+  | 'turn_right_to_front'
+  | 'turn_left_to_front'
+  | 'turn_front_to_right'
+  | 'turn_front_to_left';
 
 interface ClipSpec {
   action: string;
@@ -70,12 +74,52 @@ export const CHARACTER_CLIPS: Record<ReusableClipName, ClipSpec> = {
     height: 760,
     footY: 671,
   },
+  turn_right_to_front: {
+    action: 'turn_right_to_front',
+    frameCount: 6,
+    frameStep: 1,
+    loop: false,
+    width: 820,
+    height: 760,
+    footY: 671,
+  },
+  turn_left_to_front: {
+    action: 'turn_left_to_front',
+    frameCount: 6,
+    frameStep: 1,
+    loop: false,
+    width: 820,
+    height: 760,
+    footY: 671,
+  },
+  turn_front_to_right: {
+    action: 'turn_front_to_right',
+    frameCount: 6,
+    frameStep: 1,
+    loop: false,
+    width: 820,
+    height: 760,
+    footY: 671,
+  },
+  turn_front_to_left: {
+    action: 'turn_front_to_left',
+    frameCount: 6,
+    frameStep: 1,
+    loop: false,
+    width: 820,
+    height: 760,
+    footY: 671,
+  },
 };
 
 const CHARACTER_CLIP_FOOT_Y_OVERRIDES: Record<string, Partial<Record<ReusableClipName, number>>> = {
   informatico: {
     walk_right: 678,
     walk_left: 678,
+    turn_right_to_front: 678,
+    turn_left_to_front: 678,
+    turn_front_to_right: 678,
+    turn_front_to_left: 678,
   },
 };
 
