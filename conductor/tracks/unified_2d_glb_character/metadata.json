@@ -3,6 +3,6 @@
   "type": "feature",
   "status": "in_progress",
   "created_at": "2026-12-05T14:46:00Z",
-  "updated_at": "2026-12-05T14:52:00Z",
+  "updated_at": "2026-12-05T14:56:00Z",
   "description": "Personaje 2D recortado en piezas exportado desde Blender a un único GLB con acciones animadas y transiciones suaves reutilizable en vídeo (Remotion) y juego (navegador) sin generar nuevos PNG/JPG por frame."
 }

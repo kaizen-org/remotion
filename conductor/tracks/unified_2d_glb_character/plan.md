@@ -11,12 +11,12 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
 
 ## Phase 2: Pipeline Blender 2D → GLB (unificación de rig y acciones exportables)
-- [ ] Task: Diseñar y construir el ensamblador de rig 2D unificado en `blender_pipeline/build_unified_2d_glb.py` reutilizando `routines.py` y únicamente las texturas existentes en `public/characters/` (`*_tpose.png`, `*_side_torso.png`, `*_side_limbs.png`, `*_side_left_*`, overlays faciales).
-    - [ ] Configurar materiales unlit transparentes compatibles con exportación glTF 2.0 (`KHR_materials_unlit` / `Alpha`) verificando transparencia limpia en el `.glb`.
-    - [ ] Unificar bajo un único `Armature` las piezas frontales y laterales (grupos con control de visibilidad/escala de cruce para orientación frontal/izquierda/derecha) y adjuntar los nodos faciales `mouth_*` y `blink`.
-    - [ ] Hornear (`bake`) en NLA tracks independientes las acciones `front_idle`, `front_talk`, `walk_right` y `walk_left` y exportar `public/models/troglodita_2d.glb` (e `informatico_2d.glb` donde existan sus assets).
-- [ ] Task: Añadir script de generación en `package.json` (`blender:glb`) y verificar el `.glb` resultante inspeccionando clips, nodos y tamaño de archivo.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
+- [x] Task: Diseñar y construir el ensamblador de rig 2D unificado en `blender_pipeline/build_unified_2d_glb.py` reutilizando `routines.py` y únicamente las texturas existentes en `public/characters/` (`*_tpose.png`, `*_side_torso.png`, `*_side_limbs.png`, `*_side_left_*`, overlays faciales).
+    - [x] Configurar materiales unlit transparentes compatibles con exportación glTF 2.0 (`KHR_materials_unlit` / `Alpha`) verificando transparencia limpia en el `.glb`.
+    - [x] Unificar bajo un único `Armature` las piezas frontales y laterales (grupos con control de visibilidad/escala de cruce para orientación frontal/izquierda/derecha) y adjuntar los nodos faciales `mouth_*` y `blink`.
+    - [x] Hornear (`bake`) en NLA tracks independientes las acciones `front_idle`, `front_talk`, `walk_right` y `walk_left` y exportar `public/models/troglodita_2d.glb` (e `informatico_2d.glb` donde existan sus assets).
+- [x] Task: Añadir script de generación en `package.json` (`blender:glb`) y verificar el `.glb` resultante inspeccionando clips, nodos y tamaño de archivo.
+- [x] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
 
 ## Phase 3: Adaptador de Vídeo en Remotion (`GlbCharacterActor`)
 - [ ] Task: Implementar cargador y wrapper de `THREE.AnimationMixer` determinista (`src/cartoon2d/glb/GlbMixerRunner.ts`) que aplique los pesos calculados por `transitionState.ts` y el estado facial de `faceController.ts` sobre la escena GLTF cargada.
