@@ -111,52 +111,66 @@ const StreetStageBackground: React.FC<{frame: number; fps: number}> = ({frame, f
 
 /**
  * 15-second (450 frames @ 30fps, 1920x1080) reusable character showcase:
- *   0..105   (3.5s): Walks RIGHT onto the scene (`walk_right`)
- *   105..180 (2.5s): Turns to camera FRONT SILENT (`front_idle`)
+ *   0..99    (3.3s): Walks RIGHT onto the scene (`walk_right`)
+ *   99..105  (0.2s): Turns from right profile to front (`turn_right_to_front`)
+ *   105..180 (2.5s): Stands FRONT SILENT (`front_idle`)
  *   180..345 (5.5s): Talks FRONT to camera with voz.wav lip-sync (`front_talk`)
- *   345..450 (3.5s): Turns LEFT and walks away in the opposite direction (`walk_left`)
+ *   345..351 (0.2s): Turns from front to left profile (`turn_front_to_left`)
+ *   351..450 (3.3s): Walks away toward the left (`walk_left`)
  */
-export const CharacterShowcaseScene: React.FC = () => {
+export const CharacterShowcaseScene: React.FC<{character?: string}> = ({
+  character = 'troglodita',
+}) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
 
   const groundY = 923;
 
-  // Horizontal motion synced cleanly to walk_right (0..105) and walk_left (345..450)
+  // Horizontal motion synced cleanly to walk_right (0..99), turns, and walk_left (351..450)
   let charX = 520;
   let activeClip: ReusableClipName = 'front_idle';
   let clipStartFrame = 0;
   let stageLabel = '';
 
-  if (frame < 105) {
+  if (frame < 99) {
     activeClip = 'walk_right';
     clipStartFrame = 0;
-    charX = interpolate(frame, [0, 105], [-180, 520], {
+    charX = interpolate(frame, [0, 99], [-180, 520], {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
     });
     stageLabel = '1. Caminando hacia la derecha (walk_right)';
+  } else if (frame < 105) {
+    activeClip = 'turn_right_to_front';
+    clipStartFrame = 99;
+    charX = 520;
+    stageLabel = '2. Girando a frente 3/4 (turn_right_to_front)';
   } else if (frame < 180) {
     activeClip = 'front_idle';
     clipStartFrame = 105;
     charX = 470;
-    stageLabel = '2. De frente callado (front_idle)';
+    stageLabel = '3. De frente callado (front_idle)';
   } else if (frame < 345) {
     activeClip = 'front_talk';
     clipStartFrame = 180;
     charX = 470;
-    stageLabel = '3. De frente hablando con lip-sync (front_talk)';
+    stageLabel = '4. De frente hablando con lip-sync (front_talk)';
+  } else if (frame < 351) {
+    activeClip = 'turn_front_to_left';
+    clipStartFrame = 345;
+    charX = 520;
+    stageLabel = '5. Girando a izquierda 3/4 (turn_front_to_left)';
   } else {
     activeClip = 'walk_left';
-    clipStartFrame = 345;
-    charX = interpolate(frame, [345, 450], [520, -240], {
+    clipStartFrame = 351;
+    charX = interpolate(frame, [351, 450], [520, -240], {
       extrapolateLeft: 'clamp',
       extrapolateRight: 'clamp',
     });
-    stageLabel = '4. Caminando hacia la izquierda (walk_left)';
+    stageLabel = '6. Caminando hacia la izquierda (walk_left)';
   }
 
-  const charTop = groundY - getClipFootOffset(activeClip, 'troglodita');
+  const charTop = groundY - getClipFootOffset(activeClip, character);
 
   // Floating explainer card during front_talk (frames 185..340)
   const cardScale =
@@ -182,7 +196,7 @@ export const CharacterShowcaseScene: React.FC = () => {
           top: charTop,
         }}
       >
-        <CharacterClipActor clip={activeClip} startFrame={clipStartFrame} scale={1.0} />
+        <CharacterClipActor character={character} clip={activeClip} startFrame={clipStartFrame} scale={1.0} />
       </div>
 
       {/* Explainer Card during front_talk */}
