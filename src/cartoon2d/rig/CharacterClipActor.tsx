@@ -116,6 +116,10 @@ const CHARACTER_CLIP_FOOT_Y_OVERRIDES: Record<string, Partial<Record<ReusableCli
   informatico: {
     walk_right: 678,
     walk_left: 678,
+    turn_right_to_front: 678,
+    turn_left_to_front: 678,
+    turn_front_to_right: 678,
+    turn_front_to_left: 678,
   },
 };
 
