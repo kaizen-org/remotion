@@ -19,15 +19,15 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
 
 ## Phase 3: Integración en Vídeo (Remotion) y Juego (`src/game/`)
-- [ ] Task: Integrar los clips de giro en `src/cartoon2d/scenes/CharacterShowcaseScene.tsx` (y validar en `src/Root.tsx`) entre las fases `walk_right` → `front_idle` y `front_talk` → `walk_left`.
-- [ ] Task: Actualizar `src/game/catalog/characters.ts`, `src/game/assets/clipLoader.ts` y sus tests (`catalog.test.ts`, `clipLoader.test.ts`) para precargar y exponer los 4 clips de giro.
-    - [ ] Escribir/actualizar tests unitarios de catálogo y `clipLoader` verificando la carga de los nuevos clips.
-    - [ ] Verificar que `GameViewport.tsx` renderiza los clips de giro alineados al suelo (`footY`) sin saltos de posición.
-- [ ] Task: Validar tests, builds, visualización y quality gates finales:
-    - [ ] Ejecutar suite completa de tests (Vitest).
-    - [ ] Ejecutar `npx tsc --noEmit`.
-    - [ ] Ejecutar `npm run build` (`remotion bundle`).
-    - [ ] Validación visual en Vídeo (Remotion): generar e inspeccionar `npx remotion still` sobre `TrogloditaFullShowcase` (y variante con `informatico`) en 3 frames clave — inicio del giro, punto medio 3/4 y asentamiento en `front_idle` — comprobando alineación en `groundY` y fluidez.
-    - [ ] Ejecutar `npm run build:game`.
-    - [ ] Validación visual en Juego: iniciar `npm run game` y comprobar en navegador real (con capturas de pantalla) el giro al pulsar y soltar `ArrowRight` / `ArrowLeft`, además de verificar con `showDebug` que pies, sombra de contacto y collider AABB permanecen alineados durante la transición.
-- [ ] Task: Conductor - User Manual Verification 'Phase 3' (Protocol in workflow.md)
+- [x] Task: Integrar los clips de giro en `src/cartoon2d/scenes/CharacterShowcaseScene.tsx` (y validar en `src/Root.tsx`) entre las fases `walk_right` → `front_idle` y `front_talk` → `walk_left`.
+- [x] Task: Actualizar `src/game/catalog/characters.ts`, `src/game/assets/clipLoader.ts` y sus tests (`catalog.test.ts`, `clipLoader.test.ts`) para precargar y exponer los 4 clips de giro.
+    - [x] Escribir/actualizar tests unitarios de catálogo y `clipLoader` verificando la carga de los nuevos clips.
+    - [x] Verificar que `GameViewport.tsx` renderiza los clips de giro alineados al suelo (`footY`) sin saltos de posición.
+- [x] Task: Validar tests, builds, visualización y quality gates finales:
+    - [x] Ejecutar suite completa de tests (Vitest).
+    - [x] Ejecutar `npx tsc --noEmit`.
+    - [x] Ejecutar `npm run build` (`remotion bundle`).
+    - [x] Validación visual en Vídeo (Remotion): generar e inspeccionar `npx remotion still` sobre `TrogloditaFullShowcase` (y variante con `informatico`) en 3 frames clave — inicio del giro, punto medio 3/4 y asentamiento en `front_idle` — comprobando alineación en `groundY` y fluidez.
+    - [x] Ejecutar `npm run build:game`.
+    - [x] Validación visual en Juego: iniciar `npm run game` y comprobar en navegador real (con capturas de pantalla) el giro al pulsar y soltar `ArrowRight` / `ArrowLeft`, además de verificar con `showDebug` que pies, sombra de contacto y collider AABB permanecen alineados durante la transición.
+- [x] Task: Conductor - User Manual Verification 'Phase 3' (Protocol in workflow.md)
