@@ -26,13 +26,13 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 3' (Protocol in workflow.md)
 
 ## Phase 4: Adaptador de Juego (`src/game/`) y Validación Final
-- [ ] Task: Extender `src/game/types.ts` y `src/game/catalog/characters.ts` para soportar backend `'glb' | 'png'` por personaje (manteniendo `colliderWidth`, `colliderHeight`, `scale` y física existentes).
-- [ ] Task: Implementar cargador de modelo `.glb` en `src/game/assets/glbLoader.ts` (cacheado por `CharacterId`) y adaptador de renderizado WebGL sincronizado con el canvas de escenario/debug en `src/game/renderer/GameViewport.tsx`.
-    - [ ] Conectar `stepAnimation` con `GlbMixerRunner` en modo tiempo real (`FIXED_DT`) para realizar `crossFade` suave entre `walk_left` / `walk_right` y `front_idle`.
-    - [ ] Verificar que la sombra de contacto, las colisiones AABB y `showDebug` siguen alineados exactamente a los pies del personaje en `office`, `coffeeshop` y `park`.
-- [ ] Task: Validar builds, tests y quality gates completos:
-    - [ ] Ejecutar suite completa de tests unitarios (Vitest).
-    - [ ] Ejecutar `npx tsc --noEmit`.
-    - [ ] Ejecutar `npm run build` (`remotion bundle`) y renderizar un still/clip corto de verificación con `npx remotion still`.
-    - [ ] Ejecutar `npm run build:game` (`vite build`) y verificar en navegador (`npm run game`) el movimiento fluido y las transiciones.
-- [ ] Task: Conductor - User Manual Verification 'Phase 4' (Protocol in workflow.md)
+- [x] Task: Extender `src/game/types.ts` y `src/game/catalog/characters.ts` para soportar backend `'glb' | 'png'` por personaje (manteniendo `colliderWidth`, `colliderHeight`, `scale` y física existentes).
+- [x] Task: Implementar cargador de modelo `.glb` en `src/game/assets/glbLoader.ts` (cacheado por `CharacterId`) y adaptador de renderizado WebGL sincronizado con el canvas de escenario/debug en `src/game/renderer/GameViewport.tsx`.
+    - [x] Conectar `stepAnimation` con `GlbMixerRunner` en modo tiempo real (`FIXED_DT`) para realizar `crossFade` suave entre `walk_left` / `walk_right` y `front_idle`.
+    - [x] Verificar que la sombra de contacto, las colisiones AABB y `showDebug` siguen alineados exactamente a los pies del personaje en `office`, `coffeeshop` y `park`.
+- [x] Task: Validar builds, tests y quality gates completos:
+    - [x] Ejecutar suite completa de tests unitarios (Vitest).
+    - [x] Ejecutar `npx tsc --noEmit`.
+    - [x] Ejecutar `npm run build` (`remotion bundle`) y renderizar un still/clip corto de verificación con `npx remotion still`.
+    - [x] Ejecutar `npm run build:game` (`vite build`) y verificar en navegador (`npm run game`) el movimiento fluido y las transiciones.
+- [x] Task: Conductor - User Manual Verification 'Phase 4' (Protocol in workflow.md)
