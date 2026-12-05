@@ -19,11 +19,11 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
 
 ## Phase 3: Adaptador de Vídeo en Remotion (`GlbCharacterActor`)
-- [ ] Task: Implementar cargador y wrapper de `THREE.AnimationMixer` determinista (`src/cartoon2d/glb/GlbMixerRunner.ts`) que aplique los pesos calculados por `transitionState.ts` y el estado facial de `faceController.ts` sobre la escena GLTF cargada.
-    - [ ] Escribir tests unitarios con un fake de `AnimationAction` verificando que `setEffectiveWeight`, `time` y `update(0)` dejan el mixer en estado idéntico ante llamadas fuera de orden (seeking).
-- [ ] Task: Crear `src/cartoon2d/rig/GlbCharacterActor.tsx` usando `@remotion/three` (`ThreeCanvas` ortográfico transparente) con props alineadas a `CharacterClipActor` (`character`, `segments` o `clip`, `scale`, `lipsyncData`, `groundY`).
-- [ ] Task: Crear escena de demostración en `src/cartoon2d/scenes/GlbTransitionShowcaseScene.tsx` y registrarla en `src/Root.tsx` mostrando: entrada caminando (`walk_right`) → deceleración y giro suave a `front_idle` → habla con lip-sync (`front_talk`) → giro y salida (`walk_left`).
-- [ ] Task: Conductor - User Manual Verification 'Phase 3' (Protocol in workflow.md)
+- [x] Task: Implementar cargador y wrapper de `THREE.AnimationMixer` determinista (`src/cartoon2d/glb/GlbMixerRunner.ts`) que aplique los pesos calculados por `transitionState.ts` y el estado facial de `faceController.ts` sobre la escena GLTF cargada.
+    - [x] Escribir tests unitarios con un fake de `AnimationAction` verificando que `setEffectiveWeight`, `time` y `update(0)` dejan el mixer en estado idéntico ante llamadas fuera de orden (seeking).
+- [x] Task: Crear `src/cartoon2d/rig/GlbCharacterActor.tsx` usando `@remotion/three` (`ThreeCanvas` ortográfico transparente) con props alineadas a `CharacterClipActor` (`character`, `segments` o `clip`, `scale`, `lipsyncData`, `groundY`).
+- [x] Task: Crear escena de demostración en `src/cartoon2d/scenes/GlbTransitionShowcaseScene.tsx` y registrarla en `src/Root.tsx` mostrando: entrada caminando (`walk_right`) → deceleración y giro suave a `front_idle` → habla con lip-sync (`front_talk`) → giro y salida (`walk_left`).
+- [x] Task: Conductor - User Manual Verification 'Phase 3' (Protocol in workflow.md)
 
 ## Phase 4: Adaptador de Juego (`src/game/`) y Validación Final
 - [ ] Task: Extender `src/game/types.ts` y `src/game/catalog/characters.ts` para soportar backend `'glb' | 'png'` por personaje (manteniendo `colliderWidth`, `colliderHeight`, `scale` y física existentes).
