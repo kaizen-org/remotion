@@ -18,6 +18,8 @@ describe('CHARACTER_CATALOG', () => {
     for (const id of CHARACTER_IDS) {
       const cfg = CHARACTER_CATALOG[id];
       expect(cfg.id).toBe(id);
+      expect(cfg.backend).toBe('glb');
+      expect(cfg.glbModelPath).toBe(`models/${id}_2d.glb`);
       expect(cfg.scale).toBeGreaterThan(0);
       expect(cfg.colliderWidth).toBeGreaterThan(0);
       expect(cfg.colliderHeight).toBeGreaterThan(0);

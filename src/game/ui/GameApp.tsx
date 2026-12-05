@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {LoadedCharacterAssets, loadCharacterAssets} from '../assets/clipLoader';
+import {LoadedGlbAsset, loadGlbCharacter} from '../assets/glbLoader';
 import {CHARACTER_CATALOG} from '../catalog/characters';
 import {STAGE_CATALOG} from '../catalog/stages';
 import {GameViewport} from '../renderer/GameViewport';
@@ -13,6 +14,7 @@ export const GameApp: React.FC = () => {
   const [characterId, setCharacterId] = useState<CharacterId>('troglodita');
   const [stageId, setStageId] = useState<StageId>('office');
   const [assets, setAssets] = useState<LoadedCharacterAssets | null>(null);
+  const [glbAsset, setGlbAsset] = useState<LoadedGlbAsset | null>(null);
   const [progress, setProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const [showDebug, setShowDebug] = useState(false);
@@ -21,12 +23,23 @@ export const GameApp: React.FC = () => {
     setScreen('loading');
     setError(null);
     setProgress(0);
+    const config = CHARACTER_CATALOG[characterId];
     try {
-      const loaded = await loadCharacterAssets(characterId, {
-        onProgress: setProgress,
-      });
-      setAssets(loaded);
-      setScreen('playing');
+      if (config.backend === 'glb') {
+        const loadedGlb = await loadGlbCharacter(characterId, {
+          onProgress: setProgress,
+        });
+        setGlbAsset(loadedGlb);
+        setAssets(null);
+        setScreen('playing');
+      } else {
+        const loaded = await loadCharacterAssets(characterId, {
+          onProgress: setProgress,
+        });
+        setAssets(loaded);
+        setGlbAsset(null);
+        setScreen('playing');
+      }
     } catch (loadError) {
       setError(
         loadError instanceof Error
@@ -55,12 +68,16 @@ export const GameApp: React.FC = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [screen]);
 
+  const hasReadyAsset =
+    (glbAsset?.characterId === characterId) || (assets?.characterId === characterId);
+
   return (
     <main className="game-shell">
-      {screen === 'playing' && assets?.characterId === characterId ? (
+      {screen === 'playing' && hasReadyAsset ? (
         <>
           <GameViewport
             assets={assets}
+            glbAsset={glbAsset}
             characterId={characterId}
             onCollision={() => undefined}
             showDebug={showDebug}
@@ -96,6 +113,7 @@ export const GameApp: React.FC = () => {
             onCharacterChange={(id) => {
               setCharacterId(id);
               setAssets(null);
+              setGlbAsset(null);
             }}
             onStageChange={setStageId}
             onStart={startGame}

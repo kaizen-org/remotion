@@ -12,6 +12,8 @@ export interface AABB {
 
 export type CharacterId = 'troglodita' | 'informatico';
 
+export type CharacterBackend = 'glb' | 'png';
+
 export type StageId = 'office' | 'coffeeshop' | 'park';
 
 export type GameClipName = 'front_idle' | 'walk_left' | 'walk_right';
@@ -43,6 +45,8 @@ export interface CharacterConfig {
   id: CharacterId;
   displayName: string;
   subtitle: string;
+  backend?: CharacterBackend;
+  glbModelPath?: string;
   scale: number;
   /** Foot-level AABB width in canonical 1920x1080 world units */
   colliderWidth: number;
