@@ -1,5 +1,5 @@
 import React, {useEffect, useMemo, useState} from 'react';
-import {useFrame} from '@react-three/fiber';
+import {useFrame, useThree} from '@react-three/fiber';
 import {ThreeCanvas} from '@remotion/three';
 import {continueRender, delayRender, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import * as THREE from 'three';
@@ -33,8 +33,8 @@ export interface GlbCharacterActorProps {
 
 const BASE_BOX_W = 920;
 const BASE_BOX_H = 760;
-const BASE_ZOOM = 280;
-const CAM_Y = 1.05;
+const BASE_ZOOM = 335;
+const CAM_Y = 1.02;
 const FOOT_WORLD_Y = 0.04;
 
 interface GlbActorContentProps {
@@ -43,6 +43,7 @@ interface GlbActorContentProps {
   lipsyncData?: RhubarbLipSyncData | null;
   lipsyncStartOffsetSec?: number;
   defaultCrossFadeSec: number;
+  zoom: number;
 }
 
 const GlbActorContent: React.FC<GlbActorContentProps> = ({
@@ -51,9 +52,11 @@ const GlbActorContent: React.FC<GlbActorContentProps> = ({
   lipsyncData,
   lipsyncStartOffsetSec = 0,
   defaultCrossFadeSec,
+  zoom,
 }) => {
   const frame = useCurrentFrame();
   const {fps} = useVideoConfig();
+  const {camera} = useThree();
 
   const {clonedScene, controller} = useMemo(() => {
     const cloned = SkeletonUtils.clone(gltf.scene);
@@ -83,10 +86,17 @@ const GlbActorContent: React.FC<GlbActorContentProps> = ({
   controller.applyEvaluatedPose(pose, face);
 
   useFrame(() => {
+    if ((camera as THREE.OrthographicCamera).isOrthographicCamera) {
+      const ortho = camera as THREE.OrthographicCamera;
+      if (ortho.zoom !== zoom) {
+        ortho.zoom = zoom;
+        ortho.updateProjectionMatrix();
+      }
+    }
     controller.applyEvaluatedPose(pose, face);
   });
 
-  return <primitive object={clonedScene} />;
+  return <primitive object={clonedScene} position={[0, -CAM_Y, 0]} />;
 };
 
 export const GlbCharacterActor: React.FC<GlbCharacterActorProps> = ({
@@ -157,7 +167,7 @@ export const GlbCharacterActor: React.FC<GlbCharacterActorProps> = ({
         orthographic
         width={boxW}
         height={boxH}
-        camera={{position: [0, CAM_Y, 5], zoom, near: 0.1, far: 20}}
+        camera={{position: [0, 0, 5], zoom, near: 0.1, far: 20}}
         gl={{alpha: true, antialias: true}}
         style={{width: boxW, height: boxH, background: 'transparent'}}
       >
@@ -167,6 +177,7 @@ export const GlbCharacterActor: React.FC<GlbCharacterActorProps> = ({
           lipsyncData={lipsyncData}
           lipsyncStartOffsetSec={lipsyncStartOffsetSec}
           defaultCrossFadeSec={defaultCrossFadeSec}
+          zoom={zoom}
         />
       </ThreeCanvas>
     </div>

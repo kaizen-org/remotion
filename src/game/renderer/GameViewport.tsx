@@ -25,7 +25,7 @@ import {ParkWalkwayBackground} from '../../cartoon2d/props/ParkProps';
 const WORLD_WIDTH = 1920;
 const WORLD_HEIGHT = 1080;
 const STAGE_FPS = 30;
-const GLB_WORLD_ZOOM = 280;
+const GLB_WORLD_ZOOM = 335;
 const GLB_FOOT_WORLD_Y = 0.04;
 const GLB_CROSS_FADE_SEC = 0.18;
 

@@ -116,7 +116,8 @@ def _configure_gltf_unlit_material(mat: bpy.types.Material):
     links.new(mix.outputs["Shader"], out.inputs["Surface"])
 
 
-def _build_unified_armature(character: str):
+def _build_front_armature(character: str):
+    """Build only the front bones first so ARMATURE_AUTO cannot leak weights to side/view bones."""
     bpy.ops.object.armature_add(enter_editmode=True, location=(0.0, 0.0, 0.0))
     arm_obj = bpy.context.active_object
     arm_obj.name = f"{character}_2d_armature"
@@ -133,13 +134,7 @@ def _build_unified_armature(character: str):
             b.use_connect = connected
         return b
 
-    # View root bones (used to toggle visibility via scale 1 vs 0 in glTF)
-    vf_root = add_bone("view_front_root", (0.0, 0.0, 0.0), (0.0, 0.0, 0.2))
-    vsr_root = add_bone("view_side_right_root", (0.0, 0.0, 0.0), (0.0, 0.0, 0.2))
-    vsl_root = add_bone("view_side_left_root", (0.0, 0.0, 0.0), (0.0, 0.0, 0.2))
-
-    # 1. Front T-pose bones
-    pelvis = add_bone("pelvis", (0.0, 0.0, 0.88), (0.0, 0.0, 1.12), vf_root)
+    pelvis = add_bone("pelvis", (0.0, 0.0, 0.88), (0.0, 0.0, 1.12))
     spine = add_bone("spine", (0.0, 0.0, 1.12), (0.0, 0.0, 1.48), pelvis, True)
     add_bone("head", (0.0, 0.0, 1.48), (0.0, 0.0, 1.92), spine, True)
 
@@ -157,7 +152,32 @@ def _build_unified_armature(character: str):
     leg_l_l = add_bone("leg_L_lower", (0.21, 0.0, 0.52), (0.23, 0.0, 0.24), leg_l_u, True)
     add_bone("foot_L", (0.23, 0.0, 0.24), (0.26, 0.0, 0.04), leg_l_l, True)
 
-    # 2. Side-right & Side-left bones
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return arm_obj
+
+
+def _add_view_and_side_bones(arm_obj):
+    """Add view_front_root, view_side_right_root, view_side_left_root, and side bones after front binding."""
+    bpy.context.view_layer.objects.active = arm_obj
+    bpy.ops.object.mode_set(mode="EDIT")
+    arm = arm_obj.data
+
+    def add_bone(name, head, tail, parent=None, connected=False):
+        b = arm.edit_bones.new(name)
+        b.head = head
+        b.tail = tail
+        b.align_roll((0.0, 1.0, 0.0))
+        if parent is not None:
+            b.parent = parent
+            b.use_connect = connected
+        return b
+
+    vf_root = add_bone("view_front_root", (0.0, 0.0, 0.0), (0.0, 0.0, 0.2))
+    vsr_root = add_bone("view_side_right_root", (0.0, 0.0, 0.0), (0.0, 0.0, 0.2))
+    vsl_root = add_bone("view_side_left_root", (0.0, 0.0, 0.0), (0.0, 0.0, 0.2))
+
+    arm.edit_bones["pelvis"].parent = vf_root
+
     for prefix, root_bone, view in (
         ("sr_", vsr_root, "side_right"),
         ("sl_", vsl_root, "side_left"),
@@ -185,7 +205,6 @@ def _build_unified_armature(character: str):
         add_bone(f"{prefix}{far_leg}_foot", (0.03 * d, 0.0, 0.22), (0.19 * d, 0.0, 0.08), fl_l, True)
 
     bpy.ops.object.mode_set(mode="OBJECT")
-    return arm_obj
 
 
 def _build_side_layers(arm_obj, character: str, view: str, prefix: str):
@@ -408,9 +427,9 @@ def build_character_glb(character: str, out_dir: str):
     scene = bpy.context.scene
     scene.render.fps = 30
 
-    arm_obj = _build_unified_armature(character)
+    arm_obj = _build_front_armature(character)
 
-    # 1. Front mesh (from existing *_tpose.png)
+    # 1. Front mesh (from existing *_tpose.png) - bound BEFORE side/view bones exist
     front_path = os.path.abspath(f"public/characters/{character}_tpose.png")
     front_img = bpy.data.images.load(front_path)
     remove_outer_white_background(front_img)
@@ -420,7 +439,8 @@ def build_character_glb(character: str, out_dir: str):
         _configure_gltf_unlit_material(mat)
     bind_mesh_to_armature(front_mesh, arm_obj, view="front")
 
-    # 2. Side-right & Side-left layered meshes
+    # 2. Add view root bones + side bones, then build side-right & side-left layered meshes
+    _add_view_and_side_bones(arm_obj)
     _build_side_layers(arm_obj, character, "side_right", "sr_")
     _build_side_layers(arm_obj, character, "side_left", "sl_")
 
