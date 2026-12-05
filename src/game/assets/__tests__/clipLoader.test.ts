@@ -41,6 +41,10 @@ describe('loadCharacterAssets', () => {
     expect(assets.clips.front_idle.frames).toHaveLength(48);
     expect(assets.clips.walk_left.frames).toHaveLength(24);
     expect(assets.clips.walk_right.frames).toHaveLength(24);
+    expect(assets.clips.turn_right_to_front.frames).toHaveLength(6);
+    expect(assets.clips.turn_left_to_front.frames).toHaveLength(6);
+    expect(assets.clips.turn_front_to_right.frames).toHaveLength(6);
+    expect(assets.clips.turn_front_to_left.frames).toHaveLength(6);
     expect(progress.at(-1)).toBe(1);
     expect(progress.every((value, index) => index === 0 || value >= progress[index - 1])).toBe(
       true,
@@ -55,7 +59,7 @@ describe('loadCharacterAssets', () => {
     const second = await loadCharacterAssets('informatico', {fetcher, bitmapFactory});
 
     expect(second).toBe(first);
-    expect(fetcher).toHaveBeenCalledTimes(96);
+    expect(fetcher).toHaveBeenCalledTimes(120);
   });
 
   it('surfaces failed frame responses with the requested URL', async () => {

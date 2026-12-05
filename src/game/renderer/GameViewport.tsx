@@ -140,9 +140,10 @@ export const GameViewport: React.FC<GameViewportProps> = ({
           previousPosition.y +
           (player.position.y - previousPosition.y) * fixed.alpha,
       };
-      const meta = character.clips[player.animation];
+      const meta = character.clips[player.animation] ?? character.clips.front_idle;
       const frameIndex = animationFrameIndex(player, character);
-      const sprite = assets.clips[player.animation].frames[frameIndex];
+      const loadedClip = assets.clips[player.animation] ?? assets.clips.front_idle;
+      const sprite = loadedClip.frames[frameIndex] ?? assets.clips.front_idle.frames[0];
       const nextAnimationFrame = Math.floor(elapsedSeconds * STAGE_FPS);
 
       context.clearRect(0, 0, WORLD_WIDTH, WORLD_HEIGHT);
