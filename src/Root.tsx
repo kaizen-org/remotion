@@ -10,6 +10,7 @@ import {WalkAndTalkScene} from './cartoon2d/scenes/WalkAndTalkScene';
 import {CharacterShowcaseScene} from './cartoon2d/scenes/CharacterShowcaseScene';
 import {DualCharactersScene} from './cartoon2d/scenes/DualCharactersScene';
 import {OfficeStageScene} from './cartoon2d/scenes/OfficeStageScene';
+import {GlbTransitionShowcaseScene} from './cartoon2d/scenes/GlbTransitionShowcaseScene';
 
 const ThreeSceneWrapper: React.FC<{mode?: 'waveAndJump' | 'walk'}> = ({mode = 'waveAndJump'}) => (
   <AbsoluteFill style={{backgroundColor: '#f5efe6', alignItems: 'center', justifyContent: 'center'}}>
@@ -29,6 +30,15 @@ const SvgSceneWrapper: React.FC<{mode?: 'waveAndJump' | 'walk'; isTalking?: bool
 export const RemotionRoot: React.FC = () => {
   return (
     <>
+      <Composition
+        id="GlbTransitionShowcase"
+        component={GlbTransitionShowcaseScene}
+        durationInFrames={270}
+        fps={30}
+        width={1920}
+        height={1080}
+        defaultProps={{character: 'troglodita'}}
+      />
       <Composition
         id="TrogloditaOfficeStage"
         component={OfficeStageScene}
