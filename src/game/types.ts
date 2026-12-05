@@ -14,7 +14,13 @@ export type CharacterId = 'troglodita' | 'informatico';
 
 export type StageId = 'office' | 'coffeeshop' | 'park';
 
-export type GameClipName = 'front_idle' | 'walk_left' | 'walk_right';
+export type TurnClipName =
+  | 'turn_right_to_front'
+  | 'turn_left_to_front'
+  | 'turn_front_to_right'
+  | 'turn_front_to_left';
+
+export type GameClipName = 'front_idle' | 'walk_left' | 'walk_right' | TurnClipName;
 
 export type AnimationState = GameClipName;
 
@@ -78,6 +84,10 @@ export interface PlayerState {
   animation: AnimationState;
   /** Accumulated animation clock in seconds (modulated by speed when walking) */
   walkCycleTime: number;
+  /** Elapsed time in seconds within an active non-cyclic turn transition */
+  turnElapsed?: number;
+  /** Total duration in seconds of the active turn transition */
+  turnDuration?: number;
 }
 
 export type CollisionAxis = 'x' | 'y';
