@@ -9,14 +9,14 @@
 - [x] Task: Conductor - User Manual Verification 'Phase 1' (Protocol in workflow.md)
 
 ## Phase 2: Vistas 3/4 y generación de clips de giro en `blender_pipeline/`
-- [ ] Task: Incorporar los assets `<character>_3q_right.png` y `<character>_3q_left.png` en `public/characters/` con fondo blanco/transparente limpio y altura de pies alineada a los sprites existentes.
-- [ ] Task: Extender `blender_pipeline/routines.py` y `blender_pipeline/rig_2d_tpose.py` con la rutina de giro (`apply_turn_transition`) que interpole perfil → 3/4 → frente (y viceversa) con *squash & stretch* y rotación suave en 6 frames.
-- [ ] Task: Añadir los scripts de renderizado en `package.json` y generar las secuencias en `public/blender_renders/` para `troglodita` e `informatico`.
-- [ ] Task: Calibrar `footY` de los 4 clips de giro en `CHARACTER_CLIPS` y `CHARACTER_CLIP_FOOT_Y_OVERRIDES` (`src/cartoon2d/rig/CharacterClipActor.tsx`).
-- [ ] Task: Validación visual de sprites y calibración (Phase 2):
-    - [ ] Inspeccionar visualmente los PNGs de `turn_right_to_front` / `turn_left_to_front` (para `troglodita` e `informatico`) comprobando transparencia limpia sin halo blanco y continuidad de tamaño/proporción entre `side` → `3/4` → `front`.
-    - [ ] Verificar que la línea de pies (`footY`) coincide con `walk_right`/`walk_left` y `front_idle` sin saltos verticales.
-- [ ] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
+- [x] Task: Incorporar los assets `<character>_3q_right.png` y `<character>_3q_left.png` en `public/characters/` con fondo blanco/transparente limpio y altura de pies alineada a los sprites existentes.
+- [x] Task: Extender `blender_pipeline/routines.py` y `blender_pipeline/rig_2d_tpose.py` con la rutina de giro (`apply_turn_transition`) que interpole perfil → 3/4 → frente (y viceversa) con *squash & stretch* y rotación suave en 6 frames.
+- [x] Task: Añadir los scripts de renderizado en `package.json` y generar las secuencias en `public/blender_renders/` para `troglodita` e `informatico`.
+- [x] Task: Calibrar `footY` de los 4 clips de giro en `CHARACTER_CLIPS` y `CHARACTER_CLIP_FOOT_Y_OVERRIDES` (`src/cartoon2d/rig/CharacterClipActor.tsx`).
+- [x] Task: Validación visual de sprites y calibración (Phase 2):
+    - [x] Inspeccionar visualmente los PNGs de `turn_right_to_front` / `turn_left_to_front` (para `troglodita` e `informatico`) comprobando transparencia limpia sin halo blanco y continuidad de tamaño/proporción entre `side` → `3/4` → `front`.
+    - [x] Verificar que la línea de pies (`footY`) coincide con `walk_right`/`walk_left` y `front_idle` sin saltos verticales.
+- [x] Task: Conductor - User Manual Verification 'Phase 2' (Protocol in workflow.md)
 
 ## Phase 3: Integración en Vídeo (Remotion) y Juego (`src/game/`)
 - [ ] Task: Integrar los clips de giro en `src/cartoon2d/scenes/CharacterShowcaseScene.tsx` (y validar en `src/Root.tsx`) entre las fases `walk_right` → `front_idle` y `front_talk` → `walk_left`.
