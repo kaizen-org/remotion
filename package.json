@@ -19,7 +19,8 @@
     "blender:walk-talk": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --action walk_and_talk --lipsync src/cartoon2d/animation/voz_lipsync.json --step 2 --res 720",
     "blender:walk-talk-side": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --view side_right --action walk_and_talk --lipsync src/cartoon2d/animation/voz_lipsync.json --step 2 --res 720 --save-blend blender_pipeline/troglodita_side_rig.blend",
     "blender:wave": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --action wave --frames 24",
-    "blender:idle": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --action idle --frames 24"
+    "blender:idle": "blender -b --python blender_pipeline/rig_2d_tpose.py -- --action idle --frames 24",
+    "blender:glb": "blender -b --python blender_pipeline/build_unified_2d_glb.py -- --character all"
   },
   "dependencies": {
     "@react-three/fiber": "^8.17.10",
